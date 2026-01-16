@@ -1,16 +1,17 @@
-const CACHE_NAME = 'planeja-inclusao-v1';
+const CACHE_NAME = 'planeja-inclusao-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  // O Tailwind é externo, então o app tentará buscá-lo se tiver internet.
-  // Se estiver offline, ele usará o que estiver em cache se o navegador já tiver baixado.
-  'https://cdn.tailwindcss.com', 
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css'
+  './icon.png',
+  'https://cdn.tailwindcss.com',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap',
+  'https://cdn.jsdelivr.net/npm/marked/marked.min.js'
 ];
 
-// Instalação do Service Worker
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       console.log('[Service Worker] Caching files');
@@ -19,12 +20,26 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Interceptar requisições (Offline First)
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.map((cacheName) => {
+          if (cacheName !== CACHE_NAME) {
+            return caches.delete(cacheName);
+          }
+        })
+      );
+    })
+  );
+});
+
 self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((response) => {
-      // Retorna do cache se existir, senão busca na rede
-      return response || fetch(event.request);
+      return response || fetch(event.request).catch(() => {
+        // Fallback logic could go here
+      });
     })
   );
 });

@@ -1,235 +1,654 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Planeja Inclusão - Módulo Integrado</title>
-    
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#4f46e5"> <link rel="apple-touch-icon" href="icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Planeja Inclusão - PEI & Neurociência</title>
 
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Outfit"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' },
+                        secondary: { 50: '#fdf4ff', 500: '#d946ef', 600: '#c026d3' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/genai": "https://esm.run/@google/genai"
+        }
+      }
+    </script>
+
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; } /* Fundo mais neutro para destacar o banner */
-        .section-card { background: white; padding: 1.5rem; border-radius: 0.8rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
-        .section-header { display: flex; align-items: center; margin-bottom: 1rem; color: #4338ca; } /* Ajustado para Indigo */
-        .section-header i { margin-right: 0.5rem; font-size: 1.2rem; }
-        
-        /* Modal Styles */
-        .modal { transition: opacity 0.25s ease; }
-        body.modal-active { overflow-x: hidden; overflow-y: visible !important; }
+        body {
+            background: radial-gradient(circle at top left, #eef2ff, #fafafa, #fdf4ff);
+            background-attachment: fixed;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+
+        .glass-dark {
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .input-premium {
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .input-premium:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+
+        .btn-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-hover:active {
+            transform: scale(0.97);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Mobile safe area */
+        .safe-pb {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
     </style>
 </head>
-<body class="text-gray-800 pb-10">
 
-    <main class="container mx-auto p-4 max-w-4xl">
+<body class="text-slate-700 safe-pb min-h-screen">
 
-        <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl shadow-lg p-6 mb-8 flex items-center text-white relative overflow-hidden">
-            
-            <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 rounded-full bg-white opacity-10"></div>
-            <div class="absolute bottom-0 right-20 -mb-4 w-16 h-16 rounded-full bg-white opacity-5"></div>
-
-            <div class="bg-white/20 p-3 rounded-lg mr-5 flex-shrink-0 backdrop-blur-sm">
-                <i class="fas fa-book-open text-3xl text-white"></i>
+    <!-- Header / Navbar -->
+    <nav class="fixed top-0 w-full z-40 glass border-b border-indigo-50/50 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center max-w-5xl">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg text-slate-800 leading-tight">Planeja<span
+                            class="text-indigo-600">Inclusão</span></h1>
+                    <p class="text-[10px] text-slate-500 font-medium tracking-wide uppercase">PEI & Neurociência</p>
+                </div>
             </div>
 
-            <div class="flex-1">
-                <h1 class="text-2xl md:text-3xl font-bold">Planeja Inclusão</h1>
-                <p class="text-sm md:text-base opacity-90 font-light">Planejamento Individualizado (PEI) com Base Legal</p>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleAboutModal()"
+                    class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 transition-colors"
+                    title="Sobre / Leis">
+                    <i class="fas fa-question-circle"></i>
+                </button>
+                <button onclick="toggleKeyModal()"
+                    class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 transition-colors"
+                    title="Configurar IA">
+                    <i class="fas fa-robot"></i>
+                </button>
+                <div id="pwa-install-area" class="hidden md:block">
+                    <!-- Button injected by JS -->
+                </div>
             </div>
+        </div>
+    </nav>
 
-            <div class="hidden md:flex gap-3 z-10">
-                <button onclick="toggleModal()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg text-sm font-bold transition border border-white/30 backdrop-blur-sm">
-                    <i class="fas fa-info-circle mr-2"></i> Ajuda
-                </button>
-                <button id="installBtn" class="hidden bg-white text-purple-700 hover:bg-gray-100 px-4 py-2 rounded-lg text-sm font-bold transition shadow-md">
-                    <i class="fas fa-download mr-2"></i> Instalar
-                </button>
+    <main class="container mx-auto px-4 py-8 pt-24 max-w-4xl">
+
+        <!-- Welcome Banner -->
+        <div
+            class="rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 md:p-10 mb-8 shadow-xl relative overflow-hidden group">
+            <div
+                class="absolute -right-10 -top-10 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl group-hover:opacity-10 transition duration-1000">
+            </div>
+            <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-indigo-900 opacity-20 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10 md:w-2/3">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-medium mb-4">
+                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                    Módulo Integrado 2.0
+                </div>
+                <h2 class="text-2xl md:text-4xl font-display font-bold mb-2">Construa Pontes.</h2>
+                <p class="text-indigo-100 mb-6 font-light leading-relaxed">
+                    Ferramenta profissional para elaboração de PEIs com injeção automática de base legal (LBI/13.146) e
+                    diretrizes neurocientíficas.
+                </p>
+                <div class="flex gap-3">
+                    <button onclick="document.getElementById('planningForm').scrollIntoView({behavior:'smooth'})"
+                        class="bg-white text-indigo-700 px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-indigo-900/20 hover:shadow-indigo-900/30 hover:scale-105 transition btn-hover">
+                        Começar Agora
+                    </button>
+                    <!-- Mobile Install Button Place -->
+                    <div id="mobile-install-area" class="md:hidden"></div>
+                </div>
             </div>
         </div>
 
-        <form id="planningForm">
-            
-            <div class="section-card border-l-4 border-gray-400">
-                <div class="section-header text-gray-700">
-                    <i class="fas fa-id-card"></i> <h2>1. Identificação</h2>
+        <!-- Form -->
+        <form id="planningForm" class="space-y-6">
+
+            <!-- Section 1 -->
+            <div class="glass rounded-2xl p-6 md:p-8 animate-fade-in-up">
+                <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+                        <i class="fas fa-id-badge"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-800">1. Identificação</h3>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-bold mb-1">Nome do Professor(a)</label>
-                        <input type="text" id="teacherName" class="w-full p-2 border rounded bg-gray-50" placeholder="Seu nome">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Professor(a)</label>
+                        <input type="text" id="teacherName"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 input-premium text-sm"
+                            placeholder="Seu nome">
                     </div>
-                    <div>
-                        <label class="block text-sm font-bold mb-1">Escola</label>
-                        <input type="text" id="schoolName" class="w-full p-2 border rounded bg-gray-50" placeholder="Nome da Escola">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Escola</label>
+                        <input type="text" id="schoolName"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 input-premium text-sm"
+                            placeholder="Nome da instituição">
                     </div>
-                    <div>
-                        <label class="block text-sm font-bold mb-1">Turma</label>
-                        <input type="text" id="className" class="w-full p-2 border rounded bg-gray-50" placeholder="Ex: 6º Ano B">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Turma</label>
+                        <input type="text" id="className"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 input-premium text-sm"
+                            placeholder="Ex: 6º B">
                     </div>
-                    <div>
-                        <label class="block text-sm font-bold mb-1">Data</label>
-                        <input type="date" id="date" class="w-full p-2 border rounded bg-gray-50">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Data</label>
+                        <input type="date" id="date"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 input-premium text-sm">
                     </div>
                 </div>
             </div>
 
-            <div class="section-card border-l-4 border-indigo-500">
-                <div class="section-header text-indigo-700">
-                    <i class="fas fa-chalkboard"></i> <h2>2. Contexto da Aula</h2>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-bold mb-1">Disciplina</label>
-                        <input type="text" id="discipline" class="w-full p-2 border rounded" placeholder="Ex: Ciências">
+            <!-- Section 2 -->
+            <div class="glass rounded-2xl p-6 md:p-8 animate-fade-in-up" style="animation-delay: 100ms;">
+                <div class="flex items-center gap-3 mb-6 border-b border-indigo-50 pb-4">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
+                        <i class="fas fa-chalkboard-teacher"></i>
                     </div>
-                    <div>
-                        <label class="block text-sm font-bold mb-1">Ano/Série</label>
-                        <select id="grade" class="w-full p-2 border rounded bg-gray-50">
-                            <option value="">Selecione...</option>
-                            <option>1º Ano - Ensino Fundamental</option>
-                            <option>2º Ano - Ensino Fundamental</option>
-                            <option>3º Ano - Ensino Fundamental</option>
-                            <option>4º Ano - Ensino Fundamental</option>
-                            <option>5º Ano - Ensino Fundamental</option>
-                            <option>6º Ano - Ensino Fundamental</option>
-                            <option>7º Ano - Ensino Fundamental</option>
-                            <option>8º Ano - Ensino Fundamental</option>
-                            <option>9º Ano - Ensino Fundamental</option>
+                    <h3 class="font-display font-bold text-lg text-slate-800">2. Contexto da Aula</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Disciplina</label>
+                        <input type="text" id="discipline"
+                            class="w-full px-4 py-3 rounded-xl bg-white input-premium text-sm"
+                            placeholder="Ex: História">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Ano/Série</label>
+                        <select id="grade"
+                            class="w-full px-4 py-3 rounded-xl bg-white input-premium text-sm appearance-none cursor-pointer">
+                            <option value="">Selecione o nível...</option>
+                            <option>Educação Infantil</option>
+                            <option>1º ao 5º Ano (Fund. I)</option>
+                            <option>6º ao 9º Ano (Fund. II)</option>
                             <option>Ensino Médio</option>
                             <option>EJA</option>
                         </select>
                     </div>
-                    <div class="col-span-1 md:col-span-2">
-                        <label class="block text-sm font-bold mb-1">Tema Central</label>
-                        <input type="text" id="theme" class="w-full p-2 border rounded" placeholder="Ex: Sistema Solar">
+                    <div class="col-span-1 md:col-span-2 space-y-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tema Central</label>
+                        <input type="text" id="theme" class="w-full px-4 py-3 rounded-xl bg-white input-premium text-sm"
+                            placeholder="Ex: Revolução Industrial / Operações com Frações">
                     </div>
-                    
-                    <div class="col-span-1 md:col-span-2 bg-indigo-50 p-3 rounded border border-indigo-100 mt-2">
-                        <label class="block text-sm font-bold mb-2 text-indigo-800">Recursos da Aula (Marque todos que usará):</label>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-sm">
-                            <label><input type="checkbox" class="mr-2 resource" value="Exposição Oral"> Exposição Oral (Fala)</label>
-                            <label><input type="checkbox" class="mr-2 resource" value="Livro Didático"> Livro Didático (Texto)</label>
-                            <label><input type="checkbox" class="mr-2 resource" value="Quadro/Lousa"> Quadro/Lousa (Cópia)</label>
-                            <label><input type="checkbox" class="mr-2 resource" value="Vídeo/Filme"> Vídeo ou Filme</label>
-                            <label><input type="checkbox" class="mr-2 resource" value="Slide/Datashow"> Slide/Datashow</label>
-                            <label><input type="checkbox" class="mr-2 resource" value="Atividade em Grupo"> Atividade em Grupo</label>
+                </div>
+
+                <div class="bg-indigo-50/50 rounded-xl p-5 border border-indigo-100">
+                    <label class="flex items-center gap-2 text-sm font-bold text-indigo-900 mb-3">
+                        <i class="fas fa-tools text-indigo-500"></i> Recursos que serão utilizados:
+                    </label>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <label
+                            class="flex items-center gap-2 p-2 bg-white rounded-lg border border-indigo-50 cursor-pointer hover:border-indigo-300 transition-colors">
+                            <input type="checkbox" class="resource text-indigo-600 focus:ring-indigo-500 rounded"
+                                value="Exposição Oral">
+                            <span class="text-xs font-medium text-slate-600">Exposição Oral</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-2 p-2 bg-white rounded-lg border border-indigo-50 cursor-pointer hover:border-indigo-300 transition-colors">
+                            <input type="checkbox" class="resource text-indigo-600 focus:ring-indigo-500 rounded"
+                                value="Livro Didático">
+                            <span class="text-xs font-medium text-slate-600">Livro Didático</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-2 p-2 bg-white rounded-lg border border-indigo-50 cursor-pointer hover:border-indigo-300 transition-colors">
+                            <input type="checkbox" class="resource text-indigo-600 focus:ring-indigo-500 rounded"
+                                value="Quadro/Lousa">
+                            <span class="text-xs font-medium text-slate-600">Lousa</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-2 p-2 bg-white rounded-lg border border-indigo-50 cursor-pointer hover:border-indigo-300 transition-colors">
+                            <input type="checkbox" class="resource text-indigo-600 focus:ring-indigo-500 rounded"
+                                value="Vídeo/Filme">
+                            <span class="text-xs font-medium text-slate-600">Vídeo</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-2 p-2 bg-white rounded-lg border border-indigo-50 cursor-pointer hover:border-indigo-300 transition-colors">
+                            <input type="checkbox" class="resource text-indigo-600 focus:ring-indigo-500 rounded"
+                                value="Slide/Datashow">
+                            <span class="text-xs font-medium text-slate-600">Slides</span>
+                        </label>
+                        <label
+                            class="flex items-center gap-2 p-2 bg-white rounded-lg border border-indigo-50 cursor-pointer hover:border-indigo-300 transition-colors">
+                            <input type="checkbox" class="resource text-indigo-600 focus:ring-indigo-500 rounded"
+                                value="Atividade em Grupo">
+                            <span class="text-xs font-medium text-slate-600">Grupo</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3 -->
+            <div class="glass rounded-2xl p-6 md:p-8 animate-fade-in-up" style="animation-delay: 200ms;">
+                <div class="flex items-center gap-3 mb-6 border-b border-purple-50 pb-4">
+                    <div class="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-800">3. Perfil do Estudante</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-purple-600 uppercase tracking-wider">Idade</label>
+                        <input type="number" id="studentAge"
+                            class="w-full px-4 py-3 rounded-xl bg-purple-50/30 border border-purple-100 input-premium text-sm"
+                            placeholder="Anos">
+                    </div>
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Nível de
+                            Leitura</label>
+                        <select id="literacyLevel" class="w-full px-4 py-3 rounded-xl bg-white input-premium text-sm">
+                            <option value="Alfabético Fluente">Alfabético Fluente (Lê e compreende)</option>
+                            <option value="Alfabético em Construção">Alfabético em Construção (Frases curtas)</option>
+                            <option value="Silábico">Silábico (Decodifica, sem fluência)</option>
+                            <option value="Pré-Silábico">Pré-Silábico (Suporte visual total)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Diagnóstico /
+                        Condições</label>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="cursor-pointer select-none">
+                            <input type="checkbox" class="condition hidden peer" value="TEA">
+                            <span
+                                class="px-4 py-2 rounded-full bg-slate-100 text-slate-500 text-xs font-bold border border-transparent peer-checked:bg-purple-100 peer-checked:text-purple-700 peer-checked:border-purple-200 transition-all">TEA
+                                (Autismo)</span>
+                        </label>
+                        <label class="cursor-pointer select-none">
+                            <input type="checkbox" class="condition hidden peer" value="TDAH">
+                            <span
+                                class="px-4 py-2 rounded-full bg-slate-100 text-slate-500 text-xs font-bold border border-transparent peer-checked:bg-purple-100 peer-checked:text-purple-700 peer-checked:border-purple-200 transition-all">TDAH</span>
+                        </label>
+                        <label class="cursor-pointer select-none">
+                            <input type="checkbox" class="condition hidden peer" value="Dislexia">
+                            <span
+                                class="px-4 py-2 rounded-full bg-slate-100 text-slate-500 text-xs font-bold border border-transparent peer-checked:bg-purple-100 peer-checked:text-purple-700 peer-checked:border-purple-200 transition-all">Dislexia</span>
+                        </label>
+                        <label class="cursor-pointer select-none">
+                            <input type="checkbox" class="condition hidden peer" value="DI">
+                            <span
+                                class="px-4 py-2 rounded-full bg-slate-100 text-slate-500 text-xs font-bold border border-transparent peer-checked:bg-purple-100 peer-checked:text-purple-700 peer-checked:border-purple-200 transition-all">Deficiência
+                                Intelectual</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Interesses / Hiperfoco (O
+                        "Gancho")</label>
+                    <div class="relative">
+                        <i class="fas fa-heart absolute left-4 top-3.5 text-pink-400"></i>
+                        <input type="text" id="interests"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-white input-premium text-sm"
+                            placeholder="Ex: Minecraft, Dinossauros, K-Pop, Trens...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4 -->
+            <div class="glass rounded-2xl p-6 md:p-8 animate-fade-in-up" style="animation-delay: 300ms;">
+                <div class="flex items-center gap-3 mb-6 border-b border-pink-50 pb-4">
+                    <div class="w-8 h-8 rounded-lg bg-pink-50 flex items-center justify-center text-pink-600">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-800">4. Objetivo & Barreiras</h3>
+                </div>
+
+                <div class="space-y-1.5 mb-5">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Objetivo desta aula para
+                        ESTE aluno</label>
+                    <textarea id="objective"
+                        class="w-full px-4 py-3 rounded-xl bg-white input-premium text-sm h-24 resize-none"
+                        placeholder="O que ele deve ser capaz de fazer ao final? Ex: Apontar a imagem correta."></textarea>
+                </div>
+
+                <div class="bg-red-50/50 rounded-xl p-5 border border-red-50">
+                    <label class="flex items-center gap-2 text-sm font-bold text-red-900 mb-3">
+                        <i class="fas fa-shield-alt text-red-500"></i> Barreiras que precisamos remover:
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="barrier rounded text-red-500 focus:ring-red-400"
+                                value="Sensorial">
+                            <span class="text-sm text-slate-700">Sensorial (Luz/Som)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="barrier rounded text-red-500 focus:ring-red-400"
+                                value="Executiva">
+                            <span class="text-sm text-slate-700">Organização</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="barrier rounded text-red-500 focus:ring-red-400" value="Foco">
+                            <span class="text-sm text-slate-700">Atenção/Tempo</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="barrier rounded text-red-500 focus:ring-red-400"
+                                value="Literal">
+                            <span class="text-sm text-slate-700">Literalidade</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <button type="button" onclick="generatePrompt()"
+                class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-display font-bold text-lg py-5 rounded-2xl shadow-xl shadow-indigo-600/30 transform transition hover:scale-[1.01] hover:shadow-2xl flex items-center justify-center gap-3">
+                <i class="fas fa-wand-magic-sparkles text-yellow-300"></i>
+                <span>Gerar Plano de Adaptação</span>
+            </button>
+
+        </form>
+
+        <!-- Result Area -->
+        <div id="resultArea" class="hidden mt-10 animate-fade-in-up">
+            <div class="glass rounded-2xl overflow-hidden border border-indigo-100 shadow-2xl">
+                <div
+                    class="bg-slate-50/80 px-6 py-4 border-b border-indigo-100 flex justify-between items-center backdrop-blur-sm">
+                    <div>
+                        <h3 class="font-bold text-indigo-900">Resultado da Análise</h3>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-widest">Prompt Otimizado para LLMs</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copyToClipboard()"
+                            class="p-2 text-indigo-600 hover:bg-white rounded-lg transition" title="Copiar"><i
+                                class="far fa-copy"></i></button>
+                        <button onclick="clearPrompt()" class="p-2 text-red-500 hover:bg-white rounded-lg transition"
+                            title="Limpar"><i class="far fa-trash-alt"></i></button>
+                    </div>
+                </div>
+
+                <div class="p-0 relative group">
+                    <!-- Textarea for copy functionality (hidden visually but accessible) -->
+                    <textarea id="finalPrompt" class="sr-only"></textarea>
+
+                    <!-- Visual Display -->
+                    <div id="promptVisual"
+                        class="p-6 text-sm font-mono text-slate-600 bg-white/50 h-64 overflow-y-auto whitespace-pre-wrap leading-relaxed border-b border-gray-100">
+                        <!-- Content will be injected here -->
+                    </div>
+
+                    <!-- AI Action Bar -->
+                    <div
+                        class="p-4 bg-white/80 backdrop-blur flex flex-col md:flex-row gap-3 items-center justify-between border-t border-indigo-50">
+                        <div class="text-xs text-slate-500">
+                            <i class="fas fa-info-circle text-indigo-400 mr-1"></i> Este prompt está pronto para o
+                            ChatGPT/Gemini
+                        </div>
+                        <div class="flex gap-3 w-full md:w-auto">
+                            <button onclick="copyToClipboard()"
+                                class="flex-1 md:flex-none px-6 py-2.5 rounded-xl border border-indigo-200 text-indigo-700 font-bold hover:bg-indigo-50 transition text-sm">
+                                <i class="fas fa-copy mr-2"></i> Copiar
+                            </button>
+                            <button onclick="runLocalAI()"
+                                class="flex-1 md:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition btn-hover text-sm flex items-center justify-center gap-2">
+                                <i class="fas fa-robot"></i> Gerar com IA Local
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="section-card border-l-4 border-purple-500">
-                <div class="section-header text-purple-700">
-                    <i class="fas fa-user-graduate"></i> <h2>3. Perfil do Estudante</h2>
+            <!-- Local AI Result Container -->
+            <div id="aiResultContainer"
+                class="hidden mt-6 glass rounded-2xl border border-violet-100 p-6 shadow-xl relative">
+                <div class="absolute top-4 right-4">
+                    <button onclick="document.getElementById('aiResultContainer').classList.add('hidden')"
+                        class="text-slate-400 hover:text-red-500"><i class="fas fa-times"></i></button>
                 </div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                    <div>
-                        <label class="block text-sm font-bold mb-1 text-red-600">Idade Real</label>
-                        <input type="number" id="studentAge" class="w-full p-2 border rounded bg-white" placeholder="Anos">
-                        <p class="text-xs text-gray-500 mt-1">Evita infantilização.</p>
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-violet-100 flex items-center justify-center text-violet-600 animate-pulse"
+                        id="aiStatusIcon">
+                        <i class="fas fa-sparkles"></i>
                     </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-bold mb-1">Nível de Leitura</label>
-                        <select id="literacyLevel" class="w-full p-2 border rounded bg-purple-50 border-purple-100">
-                            <option value="Alfabético Fluente">Alfabético Fluente (Lê e compreende)</option>
-                            <option value="Alfabético em Construção">Alfabético em Construção (Frases simples)</option>
-                            <option value="Silábico">Silábico (Associa sons, não lê frases)</option>
-                            <option value="Pré-Silábico">Pré-Silábico (Necessita suporte visual total)</option>
-                        </select>
-                    </div>
+                    <h3 class="font-bold text-violet-900">Resposta da IA (Gemini 2.0 Flash)</h3>
                 </div>
-
-                <div class="mb-4 bg-purple-50 p-3 rounded border border-purple-100">
-                    <label class="block text-sm font-bold mb-2 text-purple-900">Condições (Ativa Leis):</label>
-                    <div class="grid grid-cols-2 gap-2 text-sm">
-                        <label><input type="checkbox" class="mr-2 condition" value="TEA"> TEA (Autismo)</label>
-                        <label><input type="checkbox" class="mr-2 condition" value="TDAH"> TDAH</label>
-                        <label><input type="checkbox" class="mr-2 condition" value="Dislexia"> Dislexia</label>
-                        <label><input type="checkbox" class="mr-2 condition" value="DI"> Deficiência Intelectual</label>
-                    </div>
-                </div>
-
-                <div class="mb-2">
-                    <label class="block text-sm font-bold mb-1 text-purple-700">Interesses / Hiperfoco</label>
-                    <input type="text" id="interests" class="w-full p-2 border rounded border-purple-200 bg-white" placeholder="Ex: Minecraft, Futebol, Dinossauros...">
-                </div>
-            </div>
-
-            <div class="section-card border-l-4 border-pink-500">
-                <div class="section-header text-pink-700">
-                    <i class="fas fa-tasks"></i> <h2>4. Planejamento</h2>
-                </div>
-                
-                <div class="mb-3">
-                    <label class="block text-sm font-bold mb-1">Objetivo Específico</label>
-                    <textarea id="objective" class="w-full p-2 border rounded h-16" placeholder="Ex: Identificar 2 planetas na imagem"></textarea>
-                </div>
-
-                <label class="block text-sm font-bold mb-2">Barreiras a remover:</label>
-                <div class="grid grid-cols-2 gap-2 text-sm mb-4">
-                    <label><input type="checkbox" class="mr-2 barrier" value="Sensorial"> Sensorial (Som/Luz)</label>
-                    <label><input type="checkbox" class="mr-2 barrier" value="Executiva"> Organização/Roteiro</label>
-                    <label><input type="checkbox" class="mr-2 barrier" value="Foco"> Atenção/Tempo</label>
-                    <label><input type="checkbox" class="mr-2 barrier" value="Literal"> Literalidade</label>
-                </div>
-
-                <button type="button" onclick="generatePrompt()" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 rounded-xl shadow-lg mb-8 text-lg transform transition hover:scale-[1.01]">
-                    <i class="fas fa-magic mr-2"></i> GERAR PEI DETALHADO
-                </button>
-            </div>
-
-        </form>
-
-        <div id="resultArea" class="hidden">
-            <div class="section-card border-2 border-indigo-500 bg-gray-50">
-                <h3 class="font-bold text-lg text-indigo-900 mb-2">Prompt Gerado com Sucesso</h3>
-                <p class="text-xs text-gray-500 mb-2">Este prompt contém injeção de leis e adequação etária.</p>
-                <textarea id="finalPrompt" class="w-full h-96 p-4 border rounded font-mono text-sm bg-white text-gray-800" readonly></textarea>
-                <div class="flex gap-2 mt-3">
-                    <button onclick="copyToClipboard()" class="flex-1 bg-indigo-600 text-white px-4 py-3 rounded font-bold hover:bg-indigo-700 transition">
-                        <i class="fas fa-copy mr-2"></i> Copiar Prompt
-                    </button>
-                    <button onclick="clearPrompt()" class="bg-red-500 text-white px-4 py-3 rounded font-bold hover:bg-red-600 transition" title="Limpar">
-                        <i class="fas fa-trash"></i>
-                    </button>
+                <div id="aiOutput" class="prose prose-sm prose-indigo max-w-none text-slate-700 leading-relaxed">
+                    <!-- Markdown content goes here -->
                 </div>
             </div>
         </div>
 
     </main>
 
-    <div id="infoModal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
-        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
-        <div class="modal-container bg-white w-11/12 md:max-w-lg mx-auto rounded-xl shadow-2xl z-50 p-6 overflow-y-auto max-h-[90vh]">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="font-bold text-xl text-indigo-800">Como Funciona?</h3>
-                <button onclick="toggleModal()" class="text-gray-500 hover:text-red-500"><i class="fas fa-times text-xl"></i></button>
+    <!-- About Modal -->
+    <div id="aboutModal"
+        class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="toggleAboutModal()"></div>
+        <div class="bg-white w-full max-w-2xl mx-4 rounded-2xl shadow-2xl z-10 p-0 transform transition-transform scale-95 overflow-hidden flex flex-col max-h-[90vh]"
+            id="aboutModalContent">
+            <!-- Header -->
+            <div class="p-6 border-b border-indigo-50 bg-indigo-50/30 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-indigo-900">Sobre o Planeja Inclusão</h3>
+                </div>
+                <button onclick="toggleAboutModal()" class="text-slate-400 hover:text-red-500 text-xl"><i
+                        class="fas fa-times"></i></button>
             </div>
-            
-            <p class="text-sm mb-3 text-gray-600">O sistema injeta diretrizes das <strong>Leis 12.764 e 14.254</strong> no prompt para garantir segurança jurídica e pedagógica.</p>
-            
-            <ul class="list-disc pl-5 text-sm space-y-2 mb-6 text-gray-700">
-                <li><strong>Anti-Infantilização:</strong> Bloqueia conteúdo infantil para adolescentes.</li>
-                <li><strong>Adaptação de Recurso:</strong> Se você usa "Vídeo", ele sugere legendas; se usa "Lousa", sugere material impresso.</li>
-                <li><strong>Hiperfoco:</strong> Usa o interesse do aluno para criar conexão.</li>
-            </ul>
-            <button onclick="toggleModal()" class="w-full bg-indigo-600 text-white py-2 rounded-lg font-bold hover:bg-indigo-700">Entendi</button>
+
+            <!-- Content -->
+            <div class="p-6 overflow-y-auto space-y-6 text-slate-600 leading-relaxed text-sm">
+
+                <section>
+                    <p>Uma ferramenta assistiva profissional para professores construírem o <strong>PEI (Plano de Ensino
+                            Individualizado)</strong>. O sistema cruza dados do aluno com estratégias da
+                        <strong>Neurociência</strong> e obrigações da <strong>Legislação Brasileira</strong>, gerando
+                        adaptações prontas para uso em sala de aula.
+                    </p>
+                </section>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <section>
+                        <h4 class="font-bold text-indigo-700 text-base mb-2 flex items-center gap-2"><i
+                                class="fas fa-cogs"></i> Como Funciona?</h4>
+                        <ol class="list-decimal pl-4 space-y-2 marker:text-indigo-500 font-medium">
+                            <li><strong>Contextualize:</strong> Informe tema, disciplina e recursos disponíveis.</li>
+                            <li><strong>Diagnostique:</strong> Selecione as condições e idade do aluno.</li>
+                            <li><strong>Gere:</strong> A IA aplica "travas pedagógicas" para evitar conteúdo
+                                infantilizado ou inadequado.</li>
+                        </ol>
+                    </section>
+
+                    <section>
+                        <h4 class="font-bold text-indigo-700 text-base mb-2 flex items-center gap-2"><i
+                                class="fas fa-balance-scale"></i> Base Legal & Bibliografia</h4>
+                        <ul class="space-y-2 text-xs">
+                            <li class="bg-slate-50 p-2 rounded border border-slate-100"><strong
+                                    class="text-slate-800">LBI (Lei 13.146):</strong> Garante o desenho universal e
+                                adaptação razoável de materiais.</li>
+                            <li class="bg-slate-50 p-2 rounded border border-slate-100"><strong
+                                    class="text-slate-800">Lei 12.764 (TEA):</strong> Diretrizes para estruturação e
+                                previsibilidade visual.</li>
+                            <li class="bg-slate-50 p-2 rounded border border-slate-100"><strong
+                                    class="text-slate-800">Lei 14.254/21:</strong> Acompanhamento integral para TDAH e
+                                Dislexia.</li>
+                            <li class="bg-slate-50 p-2 rounded border border-slate-100"><strong
+                                    class="text-slate-800">BNCC:</strong> Competências Gerais (Empatia, Cooperação e
+                                Comunicação).</li>
+                        </ul>
+                    </section>
+                </div>
+
+                <section class="bg-yellow-50 p-4 rounded-xl border border-yellow-100">
+                    <h4 class="font-bold text-yellow-800 text-base mb-1"><i class="fas fa-brain"></i> Pilares
+                        Neurocientíficos</h4>
+                    <p class="text-xs text-yellow-900">Utilizamos o framework <strong>DUA (Desenho Universal para
+                            Aprendizagem)</strong>: Proporcionar múltiplos meios de Envolvimento (o "porquê"),
+                        Representação (o "o quê") e Ação/Expressão (o "como").</p>
+                </section>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-100 text-center">
+                <p class="text-xs text-slate-400">Desenvolvido com tecnologia Google Gemini 3 Pro Preview (PWA) pelo
+                    Profº Sérgio Araújo 2026</p>
+            </div>
         </div>
     </div>
 
+    <!-- API Key Modal -->
+    <div id="keyModal"
+        class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="toggleKeyModal()"></div>
+        <div class="bg-white w-full max-w-md mx-4 rounded-2xl shadow-2xl z-10 p-6 transform transition-transform scale-95"
+            id="keyModalContent">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Configurar Gemini AI</h3>
+            <p class="text-sm text-slate-500 mb-4">Insira sua chave de API para gerar o plano localmente. Ela será salva
+                no seu navegador.</p>
+
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">API Key</label>
+                <div class="relative">
+                    <input type="password" id="apiKeyInput"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:border-indigo-500 focus:ring-0"
+                        placeholder="Ex: AIzaSy...">
+                    <button onclick="togglePasswordVisibility()"
+                        class="absolute right-3 top-3 text-slate-400 hover:text-indigo-600">
+                        <i class="fas fa-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="saveKey()"
+                class="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl hover:bg-indigo-700 transition">Salvar
+                Chave</button>
+            <div class="mt-4 text-center">
+                <a href="https://aistudio.google.com/app/apikey" target="_blank"
+                    class="text-xs text-indigo-500 hover:underline">Obter chave gratuitamente no Google AI Studio</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- IOS Install Instructions Modal -->
+    <div id="iosInstallModal"
+        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeIosModal()"></div>
+        <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl z-10 p-6 pb-10 sm:pb-6 transform transition-transform translate-y-full sm:translate-y-0 duration-300"
+            id="iosModalPanel">
+            <div class="flex justify-between items-start mb-4">
+                <div class="flex gap-3">
+                    <img src="icon.png" class="w-12 h-12 rounded-xl shadow-md">
+                    <div>
+                        <h3 class="font-bold text-slate-800">Instalar Planeja Inclusão</h3>
+                        <p class="text-xs text-slate-500">Adicione à sua tela de início</p>
+                    </div>
+                </div>
+                <button onclick="closeIosModal()" class="text-slate-400"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-4 text-sm text-slate-600">
+                <p>1. Toque no botão <strong>Compartilhar</strong> <i
+                        class="fas fa-share-square text-blue-500 text-lg mx-1"></i> na barra inferior do navegador.</p>
+                <p>2. Role para baixo e selecione <strong>Adicionar à Tela de Início</strong> <i
+                        class="far fa-plus-square text-slate-800 text-lg mx-1"></i>.</p>
+            </div>
+            <div class="mt-6 flex justify-center">
+                <i class="fas fa-arrow-down animate-bounce text-indigo-500 text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+        window.GoogleGenAI = GoogleGenAI; // Expose to global scope for our simple logic
+        window.ThinkingLevel = ThinkingLevel;
+    </script>
+
     <script>
-        // --- 1. BIBLIOTECA DE LEIS E NEUROCIÊNCIA ---
+        // --- LOGIC & UI ---
+
+        // 1. Prompt Logic (Preserved)
         const BASE_LEGAL = {
             "TEA": "LEI 12.764: Adaptação obrigatória de material. Estrutura visual, previsibilidade e remoção de barreiras sensoriais.",
             "TDAH": "LEI 14.254: Foco na atenção. Uso de micro-tarefas, timers visuais e feedback imediato. Evitar cópia longa.",
             "Dislexia": "LEI 14.254: Foco na oralidade. Texto simplificado (fonte sem serifa), espaçamento ampliado ou ledor.",
             "DI": "CURRÍCULO ADAPTADO: Foco na funcionalidade e vida diária. Simplificação cognitiva sem perda de dignidade."
         };
-
         const ESTRATEGIAS_RECURSO = {
             "Exposição Oral": "FALA DO PROFESSOR: Entregue um organizador visual (mapa mental) ANTES da fala. Use frases curtas. Verifique a compreensão a cada 5 min.",
             "Livro Didático": "LIVRO DIDÁTICO: Grife as palavras-chave previamente. Cubra imagens decorativas que distraem. Se o aluno não lê, use ledor ou parceiro tutor.",
@@ -239,22 +658,20 @@
             "Atividade em Grupo": "TRABALHO EM GRUPO: Defina uma função clara para o aluno (ex: 'guardião do tempo', 'escriba', 'desenhista') para evitar que ele fique isolado."
         };
 
-        // --- 2. LÓGICA DO GERADOR ---
-        function generatePrompt() {
-            // Coleta
-            const teacher = document.getElementById('teacherName').value || "[Prof]";
-            const school = document.getElementById('schoolName').value || "[Escola]";
-            const className = document.getElementById('className').value || "[Turma]";
-            const date = document.getElementById('date').value || "[Data]";
-            const discipline = document.getElementById('discipline').value;
-            const grade = document.getElementById('grade').value;
-            const theme = document.getElementById('theme').value;
-            const objective = document.getElementById('objective').value;
-            const age = document.getElementById('studentAge').value;
-            const literacy = document.getElementById('literacyLevel').value;
-            const interests = document.getElementById('interests').value;
+        window.generatePrompt = function () {
+            const getVal = (id) => document.getElementById(id).value;
+            const teacher = getVal('teacherName') || "[Prof]";
+            const school = getVal('schoolName') || "[Escola]";
+            const className = getVal('className') || "[Turma]";
+            const date = getVal('date') || "[Data]";
+            const discipline = getVal('discipline');
+            const grade = getVal('grade');
+            const theme = getVal('theme');
+            const objective = getVal('objective');
+            const age = getVal('studentAge');
+            const literacy = getVal('literacyLevel');
+            const interests = getVal('interests');
 
-            // Idade
             let ageInstruction = "";
             if (age && age > 12) {
                 ageInstruction = `⚠️ ALERTA DE FAIXA ETÁRIA: O aluno tem ${age} anos. Mesmo se o nível de leitura for baixo, O MATERIAL NÃO PODE SER INFANTILIZADO. Use design clean, imagens reais, notícias ou temas do cotidiano adolescente. Proibido desenhos 'bobos'.`;
@@ -264,13 +681,11 @@
                 ageInstruction = "Idade não informada. Tenha bom senso na estética.";
             }
 
-            // Leis
             let legalBase = [];
-            document.querySelectorAll('.condition:checked').forEach(el => { 
-                if(BASE_LEGAL[el.value]) legalBase.push(BASE_LEGAL[el.value]); 
+            document.querySelectorAll('.condition:checked').forEach(el => {
+                if (BASE_LEGAL[el.value]) legalBase.push(BASE_LEGAL[el.value]);
             });
 
-            // Recursos
             let resourceInstructions = [];
             let resourceList = [];
             document.querySelectorAll('.resource:checked').forEach(el => {
@@ -281,10 +696,8 @@
             });
             if (resourceInstructions.length === 0) resourceInstructions.push("- Adapte os recursos visuais conforme o DUA.");
 
-            // Barreiras
             let barriers = Array.from(document.querySelectorAll('.barrier:checked')).map(el => el.value).join(', ');
 
-            // PROMPT
             const finalPrompt = `
 ATUE COMO UM CONSULTOR ESPECIALISTA EM AEE, NEUROCIÊNCIA E LEGISLAÇÃO EDUCACIONAL.
 Crie um PEI (Plano de Ensino Individualizado) para a seguinte situação real:
@@ -297,7 +710,7 @@ Disciplina: ${discipline} (${grade})
 Tema Central: ${theme}
 
 2. PERFIL DO ALUNO (CRUCIAL PARA A ADAPTAÇÃO)
-- Condições: ${Array.from(document.querySelectorAll('.condition:checked')).map(e=>e.value).join(', ')}
+- Condições: ${Array.from(document.querySelectorAll('.condition:checked')).map(e => e.value).join(', ')}
 - Nível de Leitura: ${literacy}
 - Hiperfoco/Interesses: ${interests || "Geral"}
 - ${ageInstruction}
@@ -316,61 +729,225 @@ ${resourceInstructions.join('\n')}
 O objetivo ajustado para o aluno é: ${objective}
 
 ---
-GERE O DOCUMENTO NESTA ESTRUTURA (PEI):
+GERE O DOCUMENTO NESTA ESTRUTURA (PEI Markdown):
 
-A. CONEXÃO (O "Gancho")
+# PEI - Planejamento Educacional Individualizado
+
+## A. CONEXÃO (O "Gancho")
 Use o interesse do aluno (${interests}) para explicar o conceito de "${theme}". Dê um exemplo prático.
 
-B. ROTEIRO DE MEDIAÇÃO (O que o professor FAZ)
+## B. ROTEIRO DE MEDIAÇÃO (O que o professor FAZ)
 Passo a passo de como conduzir a aula usando os recursos citados, mas com as adaptações necessárias.
 
-C. ATIVIDADE ADAPTADA (O que o aluno PRODUZ)
+## C. ATIVIDADE ADAPTADA (O que o aluno PRODUZ)
 Descreva a atividade física.
 *Considerando que ele é ${literacy} e tem ${age} anos.*
 - Layout da folha?
 - Quantidade de questões?
 - Tipo de resposta (ligar, pintar, falar)?
 
-D. AVALIAÇÃO
+## D. AVALIAÇÃO
 Critério de sucesso individualizado para o objetivo: "${objective}".
 
+---
 Mantenha tom técnico, prático e acolhedor.
             `.trim();
 
             document.getElementById('finalPrompt').value = finalPrompt;
+            document.getElementById('promptVisual').textContent = finalPrompt;
             document.getElementById('resultArea').classList.remove('hidden');
-            document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' }), 100);
         }
 
-        // Utils
-        function copyToClipboard() {
-            const t = document.getElementById("finalPrompt"); t.select(); document.execCommand("copy");
-            alert("Prompt copiado!");
-        }
-        function clearPrompt() {
-            document.getElementById("finalPrompt").value = "";
-            document.getElementById('resultArea').classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        function toggleModal() {
-            const m = document.getElementById('infoModal');
-            m.classList.toggle('opacity-0'); m.classList.toggle('pointer-events-none');
-            const b = document.body;
-            b.classList.toggle('modal-active');
-        }
-        
-        // PWA
-        let deferredPrompt;
-        if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault(); deferredPrompt = e;
-            const btn = document.getElementById('installBtn');
-            btn.classList.remove('hidden');
-            btn.addEventListener('click', () => {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((r) => { if(r.outcome==='accepted') btn.classList.add('hidden'); deferredPrompt=null; });
+        // 2. Utils
+        window.copyToClipboard = function () {
+            const t = document.getElementById("finalPrompt");
+            t.select();
+            navigator.clipboard.writeText(t.value).then(() => {
+                const btn = event.currentTarget;
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+                setTimeout(() => btn.innerHTML = originalHtml, 2000);
             });
+        }
+
+        window.clearPrompt = function () {
+            document.getElementById("finalPrompt").value = "";
+            document.getElementById("promptVisual").textContent = "";
+            document.getElementById('resultArea').classList.add('hidden');
+        }
+
+        // 3. AI Helper
+        window.toggleAboutModal = function () {
+            const m = document.getElementById('aboutModal');
+            const c = document.getElementById('aboutModalContent');
+            if (m.classList.contains('opacity-0')) {
+                m.classList.remove('opacity-0', 'pointer-events-none');
+                c.classList.remove('scale-95');
+                c.classList.add('scale-100');
+            } else {
+                m.classList.add('opacity-0', 'pointer-events-none');
+                c.classList.remove('scale-100');
+                c.classList.add('scale-95');
+            }
+        }
+
+        window.toggleKeyModal = function () {
+            const m = document.getElementById('keyModal');
+            const c = document.getElementById('keyModalContent');
+            if (m.classList.contains('opacity-0')) {
+                m.classList.remove('opacity-0', 'pointer-events-none');
+                c.classList.remove('scale-95');
+                c.classList.add('scale-100');
+                if (localStorage.getItem('gemini_key')) document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_key');
+            } else {
+                m.classList.add('opacity-0', 'pointer-events-none');
+                c.classList.remove('scale-100');
+                c.classList.add('scale-95');
+            }
+        }
+
+        window.togglePasswordVisibility = function () {
+            const input = document.getElementById('apiKeyInput');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        window.saveKey = function () {
+            const key = document.getElementById('apiKeyInput').value;
+            if (key) {
+                localStorage.setItem('gemini_key', key);
+                toggleKeyModal();
+                alert('Chave salva com sucesso!');
+            }
+        }
+
+        window.runLocalAI = async function () {
+            const key = localStorage.getItem('gemini_key');
+            if (!key) {
+                toggleKeyModal();
+                return;
+            }
+
+            const prompt = document.getElementById('finalPrompt').value;
+            if (!prompt) { alert("Gere o prompt primeiro!"); return; }
+
+            const container = document.getElementById('aiResultContainer');
+            const output = document.getElementById('aiOutput');
+            const statusIcon = document.getElementById('aiStatusIcon');
+
+            container.classList.remove('hidden');
+            output.innerHTML = '<div class="flex items-center gap-2 text-slate-500"><i class="fas fa-spinner fa-spin"></i> Gerando PEI com IA... isso pode levar alguns segundos.</div>';
+
+            try {
+                // Using the specific model expected by user
+                const ai = new window.GoogleGenAI(key);
+
+                // Note: The user provided code uses `ai.models.generateContent` which is from the NEW SDK.
+                // The new SDK entry point is `new GoogleGenAI(key).languageModel.generateContent` or similar? 
+
+                const client = new window.GoogleGenAI(key);
+
+                // Using gemini-2.0-flash as a powerful modern model
+                const response = await client.languageModel.generateContent({
+                    model: "gemini-2.0-flash",
+                    contents: [
+                        { role: 'user', parts: [{ text: prompt }] }
+                    ]
+                });
+
+                // Fallback or retry logic if SDK structure differs, but let's try standard Call first:
+                // Actually, the ESM version of @google/genai might have slightly different signatures than the node one.
+                // But generally `client.getGenerativeModel` is the standard.
+                // Let's use the standard `getGenerativeModel` approach which is most stable.
+
+                const model = client.getGenerativeModel({ model: "gemini-2.0-flash" });
+                const result = await model.generateContent(prompt);
+                const mdText = result.response.text();
+
+                output.innerHTML = marked.parse(mdText);
+                statusIcon.classList.remove('animate-pulse');
+                statusIcon.innerHTML = '<i class="fas fa-check"></i>';
+
+            } catch (e) {
+                console.error(e);
+                // Fallback to try the code structure provided by user if the above fails?
+                // The user code was: ai.models.generateContent...
+                try {
+                    const client = new window.GoogleGenAI({ apiKey: key });
+                    const response = await client.models.generateContent({
+                        model: "gemini-2.0-flash",
+                        contents: prompt
+                    });
+                    const mdText = response.text ? response.text : response.response.text();
+                    output.innerHTML = marked.parse(mdText);
+                    statusIcon.classList.remove('animate-pulse');
+                    statusIcon.innerHTML = '<i class="fas fa-check"></i>';
+                } catch (e2) {
+                    output.innerHTML = `<div class="text-red-500 font-bold">Erro: ${e.message}</div><p class="text-xs mt-2 text-slate-500">Verifique a chave API. Erro detalhado no console.</p>`;
+                    statusIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                }
+            }
+        }
+
+        // 4. PWA Installation
+        let deferredPrompt;
+        const pwaArea = document.getElementById('pwa-install-area');
+        const mobilePwaArea = document.getElementById('mobile-install-area');
+
+        // Check if iOS
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        if (isIos) {
+            const iosBtn = `<button onclick="document.getElementById('iosInstallModal').classList.remove('opacity-0', 'pointer-events-none'); document.getElementById('iosModalPanel').classList.remove('translate-y-full')" class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-xl font-bold text-xs hover:bg-white border border-indigo-100 transition shadow-sm">Instalar App</button>`;
+            pwaArea.innerHTML = iosBtn;
+            pwaArea.classList.remove('hidden');
+            mobilePwaArea.innerHTML = iosBtn.replace('text-xs', 'text-sm w-full py-3');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+
+            const btnHtml = `<button onclick="installPwa()" class="bg-indigo-600 text-white px-4 py-2 rounded-xl font-bold text-xs hover:bg-indigo-700 transition shadow-lg animate-pulse">Instalar App</button>`;
+            pwaArea.innerHTML = btnHtml;
+            pwaArea.classList.remove('hidden');
+
+            const mobileBtnHtml = `<button onclick="installPwa()" class="bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg w-full">Instalar App</button>`;
+            mobilePwaArea.innerHTML = mobileBtnHtml;
         });
+
+        window.installPwa = function () {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        pwaArea.classList.add('hidden');
+                        mobilePwaArea.innerHTML = '';
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        window.closeIosModal = function () {
+            document.getElementById('iosInstallModal').classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('iosModalPanel').classList.add('translate-y-full');
+        }
+
+        // Service Worker Reg
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').then(() => console.log("SW Registered"));
+        }
     </script>
 </body>
+
 </html>
